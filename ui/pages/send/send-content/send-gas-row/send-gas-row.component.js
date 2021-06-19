@@ -57,7 +57,7 @@ export default class SendGasRow extends Component {
           metricsEvent({
             eventOpts: {
               category: 'Transactions',
-              action: 'Edit Screen',
+              action: 'Advanced Options',
               name: 'Clicked "Advanced Options"',
             },
           });
@@ -118,8 +118,11 @@ export default class SendGasRow extends Component {
             metricsEvent({
               eventOpts: {
                 category: 'Transactions',
-                action: 'Edit Screen',
-                name: 'Changed Gas Button',
+                action: 'Changed Gas Button',
+                name: 'User Clicked Gas Estimate Button',
+              },
+              customVariables: {
+                gasEstimateType: opts.gasEstimateType.toLowerCase(),
               },
             });
             await gasPriceButtonGroupProps.handleGasPriceSelection(opts);
