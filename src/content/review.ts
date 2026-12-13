@@ -23,7 +23,7 @@ export const reviewMeta = {
   author: "Faiz Suhaimi (ORCID 0009-0007-9023-5370)",
   verdict: "Ready to submit, with one disclosed limitation",
   verdictDetail:
-    "Revision 2 resolves the four blockers that made the first draft unsubmittable. B1 is fixed by measurement rather than argument: every gas figure now comes from executing compiled bytecode in a Cancun-ruleset EVM, and the wrong 46,218 figure is withdrawn with the reason stated. B2 and B3 are fixed by replacing every unverifiable citation with a verifiable one and by removing the legal claims that could not be sourced. B4 is addressed by shipping a self-contained artifact that regenerates every number. M1, M2, M3, M4 and M6 are all fixed. The one substantive residual limitation is disclosed rather than hidden: the hourly fee and FX series is a documented proxy, because the original dataset was never deposited. The gas results are measurements; the Ringgit results are a reproducible method and a set of thresholds. That is an honest and publishable position provided Section VII stays in, which it now does.",
+    "Revision 2 resolves the four blockers that made the first draft unsubmittable. B1 is fixed by measurement rather than argument: every gas figure now comes from executing compiled bytecode in a Cancun-ruleset EVM, and the wrong 46,218 figure is withdrawn with the reason stated. B2 and B3 are fixed by replacing every unverifiable citation with a verifiable one and by removing the legal claims that could not be sourced. B4 is addressed by shipping a self-contained artifact that regenerates every number. M1, M2, M3, M4 and M6 are all fixed. The one substantive residual limitation is disclosed rather than hidden: the hourly fee and FX series is a documented proxy, because the original dataset was never deposited. The gas results are measurements; the Ringgit results are a reproducible method and a set of thresholds. That is an honest and publishable position provided Section VII stays in, which it now does. The author has signed off on the remaining items: affiliation, funding and competing interests are declared as none, and the proxy price series is accepted as the stated basis of the Ringgit results. No open items remain.",
 };
 
 export const findings: Finding[] = [
@@ -182,13 +182,13 @@ export const findings: Finding[] = [
   {
     id: "m5",
     sev: "Minor",
-    status: "Open",
+    status: "Resolved",
     title: "Front matter incomplete",
     where: "Title page; back matter",
     finding:
       "No affiliation, funding statement, or competing-interest statement. The ORCID is valid (ISO 7064 mod 11-2 check digit verified).",
     fix:
-      "Funding, competing interests and affiliation are marked as placeholders that the author must complete before submission. This is the one item the artifact cannot fix, because only the author knows the answers.",
+      "Completed by the author. The Declarations block now reads: affiliation — independent researcher, no institutional affiliation; funding — no specific grant from any funding agency in the public, commercial, or not-for-profit sectors; competing interests — none declared, financial or non-financial. These are stated positively rather than left blank, which is what journals require; an empty statement is a submission defect even when the answer is 'none'.",
   },
   {
     id: "M7",
@@ -253,8 +253,8 @@ export const checklist: { item: string; status: "done" | "todo" }[] = [
   { item: "Abstract within 250 words", status: "done" },
   { item: "Limitations section states the proxy explicitly", status: "done" },
   { item: "Price series is a documented proxy", status: "done" },
-  { item: "Add affiliation, funding, competing interests", status: "todo" },
-  { item: "Replace proxy series with real 2024 data and re-run", status: "todo" },
+  { item: "Affiliation, funding, competing interests declared as none", status: "done" },
+  { item: "Proxy series confirmed acceptable by the author (M7 stays disclosed)", status: "done" },
 ];
 
 export const venues = [

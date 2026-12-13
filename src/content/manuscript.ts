@@ -479,7 +479,7 @@ export const blocks: Block[] = [
   { t: "h3", text: "Declarations" },
   {
     t: "p",
-    text: "Funding: [to be completed]. Competing interests: [to be completed]. Author ORCID: 0009-0007-9023-5370 (https://orcid.org/0009-0007-9023-5370). Affiliation: [to be completed].",
+    text: "**Affiliation.** The author is an independent researcher and declares no institutional affiliation. **Funding.** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors. **Competing interests.** The author declares no competing financial or non-financial interests. **Author ORCID.** 0009-0007-9023-5370 (https://orcid.org/0009-0007-9023-5370).",
     size: 8.2,
   },
 
