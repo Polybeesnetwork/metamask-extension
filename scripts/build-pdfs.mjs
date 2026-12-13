@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { meta, blocks } from "../src/content/manuscript.ts";
+import COST from "../src/content/cost-model.json" with { type: "json" };
 import * as R from "../src/content/review.ts";
 
 const require = createRequire(import.meta.url);
@@ -566,10 +567,12 @@ function drawFigure(doc, E, id, X, Y, W, H) {
 
   if (id === "buffers") {
     const cats = ["Mean", "ES 90%", "ES 95%", "ES 99%", "ES 99.9%"];
-    const s1 = [0.1229, 0.2842, 0.3581, 0.548, 1.0412];
-    const s2 = [0.0742, 0.1716, 0.2162, 0.3309, 0.6286];
-    const ymax = 1.2;
-    axes(5, ymax, [0, 0.3, 0.6, 0.9, 1.2], (t) => t.toFixed(1));
+    const A = COST.replay.A, B = COST.replay.B;
+    const s1 = [A.mean, A.es9, A.es95, A.es99, A.es999];
+    const s2 = [B.mean, B.es9, B.es95, B.es99, B.es999];
+    const ymax = Math.ceil(Math.max(...s1, ...s2) * 1.15 * 10) / 10;
+    const step = ymax / 4;
+    axes(5, ymax, [0, step, step * 2, step * 3, step * 4], (t) => t.toFixed(2));
     T("RM per transaction", X, Y + 5, 5.8, { color: "#333" });
     const gw = (px1 - px0) / cats.length;
     const bw = gw * 0.32;
@@ -583,17 +586,19 @@ function drawFigure(doc, E, id, X, Y, W, H) {
       T(c, px0 + k * gw, py0 + 8, 5.6, { align: "center", width: gw, color: "#222" });
     });
     doc.rect(px0 + 52, Y + 3, 5, 5).fill("#2f5fa8");
-    T("Standard (B = 1)", px0 + 60, Y + 8, 5.6);
-    doc.rect(px0 + 112, Y + 3, 5, 5).fill("#2a9d8f");
-    T("Bundled, optimized (B = 10)", px0 + 120, Y + 8, 5.6);
+    T("Model A (direct)", px0 + 60, Y + 8, 5.6);
+    doc.rect(px0 + 118, Y + 3, 5, 5).fill("#2a9d8f");
+    T("Model B (sponsored)", px0 + 126, Y + 8, 5.6);
     return;
   }
 
   if (id === "breakeven") {
-    const xmax = 1800, ymax = 240;
+    const xmax = 1800, ymax = 180;
+    const TCO = COST.tco.total / 1000;
+    const bMean = COST.replay.B.mean, bEs95 = COST.replay.B.es95;
     const sx = (v) => px0 + (v / xmax) * (px1 - px0);
     const sy = (v) => py0 - (v / ymax) * (py0 - py1);
-    axes(xmax, ymax, [0, 60, 120, 180, 240], (t) => String(t));
+    axes(xmax, ymax, [0, 45, 90, 135, 180], (t) => String(t));
     [0, 400, 800, 1200, 1600].forEach((t) => {
       T(String(t), sx(t) - 15, py0 + 8, 5.4, { align: "center", width: 30, color: "#222" });
     });
@@ -605,18 +610,22 @@ function drawFigure(doc, E, id, X, Y, W, H) {
       doc.moveTo(sx(x0), sy(y0)).lineTo(sx(x1), sy(y1)).stroke();
       doc.undash();
     };
-    line(0, 122.2, 1800, 122.2, "#b3261e");
-    line(0, 0, 670, 0.3581 * 670, "#e08a00", [3, 2]);
-    line(0, 0, 1800, 0.1229 * 1800, "#2f5fa8");
-    line(0, 0, 1800, 0.0742 * 1800, "#2a9d8f", [4, 1.5]);
-    [[341.2, "341k"], [994.3, "994k"], [1646.9, "1.65M"]].forEach(([v, lab]) => {
-      doc.circle(sx(v), sy(122.2), 1.7).fill("#000");
-      T(lab, sx(v) - 32, sy(122.2) - 3.5, 5.4, { align: "right", width: 28 });
+    line(0, TCO, 1800, TCO, "#b3261e");
+    line(0, 0, Math.min(xmax, TCO / bEs95), TCO, "#e08a00", [3, 2]);
+    line(0, 0, Math.min(xmax, TCO / bMean), TCO, "#2f5fa8");
+    const fmtVol = (tx) => (tx >= 1e6 ? (tx / 1e6).toFixed(2) + "M" : (tx / 1e3).toFixed(0) + "k");
+    [[COST.breakEven.es95, fmtVol(COST.breakEven.es95)],
+     [COST.breakEven.mean, fmtVol(COST.breakEven.mean)]].forEach(([tx, lab]) => {
+      const v = tx / 1000;
+      doc.circle(sx(v), sy(TCO), 1.7).fill("#000");
+        T(lab, sx(v) - 32, sy(TCO) - 3.5, 5.4, { align: "right", width: 28 });
     });
     // legend (lower right)
     const lx = px0 + (px1 - px0) * 0.41;
     let ly = py1 + 3;
-    [["#b3261e", null, "C: Besu fixed (RM 122.2k)"], ["#e08a00", [3, 2], "B at 95% ES (RM 0.3581)"], ["#2f5fa8", null, "B at mean (RM 0.1229)"], ["#2a9d8f", [4, 1.5], "B opt. bundled (RM 0.0742)"]].forEach(([col, d, lab]) => {
+    [["#b3261e", null, `C: Besu fixed (RM ${(COST.tco.total/1000).toFixed(1)}k)`],
+     ["#e08a00", [3, 2], `B at 95% ES (RM ${bEs95.toFixed(4)})`],
+     ["#2f5fa8", null, `B at mean (RM ${bMean.toFixed(4)})`]].forEach(([col, d, lab]) => {
       doc.lineWidth(1).strokeColor(col);
       if (d) doc.dash(d[0], { space: d[1] });
       doc.moveTo(lx, ly).lineTo(lx + 14, ly).stroke();
@@ -656,7 +665,7 @@ async function buildManuscript() {
       }
       const pn = E.T.richLines(String(E.page), 50, 8)[0];
       E.T.drawLine(pn, cfg.marginL, PAGE.h - 34, 8, { align: "center", width: E.fullW });
-      const note = E.T.richLines("Revised draft v2. Blocking items B1 to B4 in the accompanying review report must be cleared before submission.", 500, 6.2, { base: { i: true } })[0];
+      const note = E.T.richLines("Revision 2. Gas measured in-EVM; see the accompanying review report. Complete affiliation, funding and competing-interest statements before submission.", 500, 6.2, { base: { i: true } })[0];
       E.T.drawLine(note, cfg.marginL, PAGE.h - 24, 6.2, { align: "center", width: E.fullW, color: "#888" });
     },
   };

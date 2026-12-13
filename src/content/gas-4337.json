@@ -1,0 +1,23 @@
+{
+  "hardfork": "Cancun",
+  "solc": "0.8.26+commit.8a97fa7a.Emscripten.clang",
+  "entryPoint": "eth-infinitism v0.7.0",
+  "optimiser": "enabled, runs=200",
+  "note": "Single sponsored UserOperation, no bundling, account already deployed (initCode empty).",
+  "handleOpsExecutionGas": 147520,
+  "intrinsicGas": 28964,
+  "totalGas": 176484,
+  "calldataBytes": 1028,
+  "registryCallDataBytes": 68,
+  "deployGas": {
+    "entryPoint": 2961757,
+    "account": 346896,
+    "paymaster": 683416,
+    "registry": 123204
+  },
+  "noopComparison": {
+    "executionGas": 59867,
+    "intrinsic": 27752,
+    "total": 87619
+  }
+}

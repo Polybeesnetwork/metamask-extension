@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Fixed Ringgit Costs for Public Blockchain Services: review and publication package",
+  title: "Fixed Ringgit Costs for Public Blockchain Services — measured review and publication package",
   description: "Revised manuscript PDF, pre-submission review report, and corrected LaTeX source.",
 };
 

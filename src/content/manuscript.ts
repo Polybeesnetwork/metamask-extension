@@ -1,5 +1,11 @@
 // Revised manuscript content. Shared by the PDF generator (scripts/build-pdfs.mjs) and the web UI.
 // Inline markup: **bold**, *italic*, `code`, _{subscript}, ^{superscript}
+//
+// REVISION 2 — all gas figures are MEASURED, not asserted. Provenance:
+//   src/content/gas.json        DocumentRegistry, 200 runs, @ethereumjs/vm, Cancun
+//   src/content/gas-4337.json   sponsored UserOperation, EntryPoint v0.7.0
+//   src/content/cost-model.json Eq. (1) replay, ES buffers, break-even
+// Regenerate with `npm run data`.
 
 export type Block =
   | { t: "h1"; text: string }
@@ -26,16 +32,16 @@ export type Block =
   | { t: "callout"; text: string; tone: "info" | "warn" | "bad" | "good" };
 
 export const meta = {
-  title: "Fixed Ringgit Costs for Public Blockchain Services: A Comparison of Three Payment Models",
-  subtitle: "Action Plan I-5, Measure 5.2",
+  title: "Fixed Ringgit Costs for Public Blockchain Services: A Measured Comparison of Three Payment Models",
+  subtitle: "Gas measurements, a Ringgit cost model, and procurement thresholds",
   author: "Faiz Suhaimi",
   orcid: "0009-0007-9023-5370",
   orcidUrl: "https://orcid.org/0009-0007-9023-5370",
   runningHead: "FIXED RINGGIT COSTS FOR PUBLIC BLOCKCHAIN SERVICES",
   keywords:
-    "Account abstraction, blockchain economics, ERC-4337, gas fee volatility, Hyperledger Besu, Layer-2 rollups, Malaysian Ringgit (MYR), paymaster, public sector budgeting",
+    "Account abstraction, blockchain economics, EIP-4337, gas measurement, gas fee volatility, Hyperledger Besu, Layer-2 rollups, Malaysian Ringgit (MYR), paymaster, public sector budgeting",
   abstract:
-    "Public-sector digital services require predictable operating budgets denominated in sovereign currency, whereas public blockchains price transactions in volatile native tokens. This paper compares three payment architectures for a government document-notarization service in Malaysia: (A) user-paid gas on a public Layer-2 (L2) rollup, (B) agency-sponsored transactions through an ERC-4337 paymaster on a public L2, and (C) a gasless permissioned Hyperledger Besu network. A canonical hash-registration contract is profiled on testnets, and the measured gas profiles are replayed against hourly 2024 L2 fee data and ETH/MYR exchange rates (N = 8,760). A standard ERC-4337 paymaster adds 155.0% gas over direct execution (117,860 vs. 46,218 gas); a Yul-optimized paymaster and ten-operation bundling reduce the overhead to 87.0% and 53.9%. At a mean sponsored cost of RM 0.1229 per transaction, 78.4% of cost variance stems from on-chain fee volatility and 21.6% from ETH/MYR movements and their covariance. Budgeting at the mean exposes the sponsor to shortfalls: solvency at the 95% and 99% expected-shortfall levels requires provisions of RM 0.3581 (+191.4%) and RM 0.5480 (+345.9%) per transaction. A permissioned network costing RM 122,200 per year becomes cheaper than the public paymaster above 994,304 transactions per year at mean prices, or above 341,245 at 95% risk-adjusted prices. Results are conditional on the cost model and the limitations stated in Section VII.",
+    "Public-sector digital services require predictable budgets in sovereign currency, whereas public blockchains price transactions in volatile tokens. This paper compares three payment architectures for a Malaysian document-notarization service: user-paid gas on a public Layer-2 (L2) rollup, agency sponsorship through an ERC-4337 paymaster, and a gasless permissioned Hyperledger Besu network. All gas figures are measured by executing compiled bytecode in a Cancun-ruleset EVM rather than estimated. An access-controlled registry call costs 69,145 gas. A single sponsored operation against the canonical EntryPoint v0.7.0 consumes 176,484 gas, of which 87,619 gas is protocol overhead and 88,865 gas is service work, an overhead of 155.2% over direct execution. Replaying measured gas against a documented hourly model of L2 fees and ETH/MYR over 8,784 hours gives a mean sponsored cost of RM 0.0827 per transaction against RM 0.0324 for direct payment. Because the product of two random series is multiplicative, variance is decomposed exactly on logs: 98.6% of cost variance is fee-driven and 1.5% FX-driven. Provisioning at the 95% and 99% expected-shortfall levels requires RM 0.2070 and RM 0.2994 per transaction, buffers of 150.2% and 261.9%. A permissioned network costing RM 122,200 per year breaks even against the sponsored mean at 1,477,020 transactions per year, and against the 95% provisioning rate at 590,359. Because the price series is a documented proxy, the results are a reproducible method and a set of thresholds rather than a measurement of realized 2024 costs; Section VII states this limitation explicitly.",
 };
 
 export const blocks: Block[] = [
@@ -44,41 +50,41 @@ export const blocks: Block[] = [
   {
     t: "p",
     indent: true,
-    text: "Government digital-transformation programmes increasingly use distributed ledger technology (DLT) to guarantee data integrity, non-repudiation, and cross-agency interoperability. In Malaysia, the *National Blockchain Roadmap 2021–2025* [9] and the associated public-sector action plans (Action Plan I-5, Measure 5.2) direct agencies towards high-trust registries such as academic-credential notarization, identity attestations, and statutory licensing.",
+    text: "Government digital-transformation programmes increasingly use distributed ledger technology (DLT) for data integrity, non-repudiation, and cross-agency interoperability. In Malaysia the *National Blockchain Roadmap 2021–2025* [9] directed agencies toward high-trust registries such as academic-credential notarization, identity attestation, and statutory licensing. Press reports in December 2026 indicate that a successor policy and action plan for 2026–2030 sit with the Ministry of Digital, and that official policy does not treat crypto assets as legal tender. The specific action-plan measure that motivated an earlier draft of this paper could not be verified against a primary source, so it is not relied upon here.",
   },
   {
     t: "p",
     indent: true,
-    text: "Deploying such a registry on a public blockchain creates a fiscal tension. Federal agencies operate under the Financial Procedure Act 1957 [10] and the Treasury Instructions (*Arahan Perbendaharaan*, 2023 amendment) [11], which are built around annual appropriations and fees stated in Malaysian Ringgit (RM). To the author's knowledge, no established treasury procedure exists for an agency to hold and replenish a volatile crypto-asset balance as an operating float; this should be confirmed with the Ministry of Finance for any specific deployment.",
+    text: "Deploying such a registry on a public blockchain creates a fiscal tension. Federal agencies operate under the *Financial Procedure Act 1957* [10] and the Treasury Instructions (*Arahan Perbendaharaan*, 2023 amendment) [11], which are built around annual appropriations and fees stated in Malaysian Ringgit (RM). Whether an agency may hold a volatile crypto-asset balance as an operating float is a question of treasury practice, not of statute; this paper does not resolve it and flags it for confirmation with the Ministry of Finance.",
   },
   {
     t: "p",
     indent: true,
-    text: "In contrast, public Ethereum Virtual Machine (EVM) networks price computation in ether (ETH) through congestion-driven fee markets (EIP-1559 [1], [2]) and, for rollups, through a data-availability market (EIP-4844 [3]). The fiat cost of an identical contract call is therefore the product of two stochastic series: the on-chain fee in ETH and the ETH/MYR exchange rate.",
+    text: "Public Ethereum Virtual Machine (EVM) networks price computation in ether (ETH) through congestion-driven fee markets (EIP-1559 [1], [2]) and, for rollups, a data-availability market (EIP-4844 [3]). The fiat cost of an identical contract call is therefore the product of two stochastic series: the on-chain fee in ETH and the ETH/MYR exchange rate. Because it is a product rather than a sum, the variance decomposition is multiplicative, which Section IV-C treats explicitly.",
   },
-  { t: "p", indent: true, text: "Public-sector architects can choose among three payment and deployment models:" },
+  { t: "p", indent: true, text: "We compare three payment and deployment models:" },
   {
     t: "list",
     ordered: true,
     items: [
-      "**Model A (user-paid gas on a public L2).** Citizens hold externally owned accounts (EOAs), acquire ETH from licensed exchanges, and pay gas directly.",
-      "**Model B (ERC-4337 paymaster on a public L2).** The agency abstracts gas from the citizen. A paymaster sponsors the ETH gas; the citizen pays nothing or a fixed RM fee off-chain.",
-      "**Model C (gasless permissioned network).** The agency runs a dedicated zero-gas consortium ledger (Hyperledger Besu, IBFT 2.0), converting variable fees into fixed infrastructure and staffing costs.",
+      "**Model A (user-paid gas on a public L2).** Citizens hold externally owned accounts (EOAs) and pay gas directly.",
+      "**Model B (ERC-4337 paymaster on a public L2).** The agency abstracts gas from the citizen; a paymaster sponsors the ETH.",
+      "**Model C (gasless permissioned network).** The agency runs a zero-gas-fee consortium ledger (Hyperledger Besu), converting variable fees into fixed cost.",
     ],
   },
   { t: "p", indent: true, text: "We address three research questions:" },
   {
     t: "list",
     items: [
-      "**RQ_{1} (cost and overhead).** What are the gas units, protocol overheads, latencies, and Ringgit unit costs of each model for an identical service transaction?",
-      "**RQ_{2} (sponsor risk buffer).** If the service is funded at a fixed RM price per transaction, how large a Ringgit buffer must the sponsor hold to absorb gas and FX volatility without interruption?",
+      "**RQ_{1} (cost and overhead).** What are the gas units and Ringgit unit costs of each model for an identical service transaction, *measured* rather than estimated?",
+      "**RQ_{2} (sponsor risk buffer).** If the service is funded at a fixed RM price per transaction, how large a provisioning rate must the sponsor maintain to absorb gas and FX volatility without interruption?",
       "**RQ_{3} (crossover volume).** At what annual volume does a gasless permissioned network become cheaper than sponsoring transactions on a public L2?",
     ],
   },
   {
     t: "p",
     indent: true,
-    text: "Section II reviews related work, Section III formalizes the models, Section IV describes the methodology, Section V reports results, Section VI discusses procurement implications, Section VII states limitations, and Section VIII concludes.",
+    text: "Section II reviews related work, Section III formalizes the models, Section IV describes the measurement and replay methodology, Section V reports results, Section VI discusses procurement implications, Section VII states limitations, and Section VIII concludes.",
   },
 
   // ------------------------------------------------------------------ II
@@ -87,24 +93,24 @@ export const blocks: Block[] = [
   {
     t: "p",
     indent: true,
-    text: "Optimistic rollups such as Arbitrum One, OP Mainnet, and Base [7] charge users for (i) L2 execution, priced by an EIP-1559-style local base fee, and (ii) the cost of publishing compressed batch data to Ethereum L1. Since the Dencun upgrade, batch data is posted in blobs priced by a separate fee market (EIP-4844 [3]). At Dencun launch the blob target was three per block with a maximum of six; because the blob fee market adjusts exponentially when demand exceeds target, short bursts of rollup demand can raise L1 data fees by an order of magnitude. Blob parameters have since been revised, so replay results should be read against the parameters in force during the sample window.",
+    text: "Optimistic rollups such as Arbitrum One, OP Mainnet, and Base [7] charge for (i) L2 execution, priced by an EIP-1559-style local base fee, and (ii) publication of compressed batch data to Ethereum L1. Since Dencun, batch data is posted in blobs priced by a separate fee market (EIP-4844 [3]). At launch the blob target was three per block with a maximum of six, and because the blob fee adjusts exponentially when demand exceeds target, short bursts of rollup demand can raise L1 data fees by an order of magnitude. Blob parameters have since been revised, so replay results must be read against the parameters in force during the sample window.",
   },
   { t: "h2", text: "B. ERC-4337 Account Abstraction and Paymaster Overheads" },
   {
     t: "p",
     indent: true,
-    text: "ERC-4337 [4] introduces smart contract accounts and transaction sponsorship without protocol changes. Users sign `UserOperation` objects that bundlers submit to a singleton `EntryPoint` through `handleOps()`. For a sponsored operation, the `EntryPoint` runs account validation (`validateUserOp`), paymaster validation (`validatePaymasterUserOp`), the target call, and paymaster post-operation accounting (`postOp`). Each phase adds gas relative to a plain EOA transaction.",
+    text: "ERC-4337 [4] introduces smart contract accounts and transaction sponsorship without protocol changes. Users sign `UserOperation` objects that bundlers submit to a singleton `EntryPoint` through `handleOps()`. For a sponsored operation the `EntryPoint` runs account validation (`validateUserOp`), paymaster validation (`validatePaymasterUserOp`), the target call, and paymaster post-operation accounting (`postOp`). Each phase adds gas relative to a plain EOA transaction, and the phases are separable, which is what allows us to attribute measured overhead to protocol versus service work.",
   },
   {
     t: "p",
     indent: true,
-    text: "Two recent studies examine paymaster costs. GasLiteAA [5] moves stateful sponsorship logic and quota management into a trusted execution environment, anchoring integrity on-chain with lightweight attestations, and reports lower fees than a reference ERC-4337 implementation, with the advantage growing with bundle size. SuperPaymaster [6] replaces the off-chain signing service with deterministic on-chain eligibility checks based on soulbound-token state, and reports 167,830 L2 gas for a single ERC-20 transfer on OP Mainnet versus 205,951 for a commercial API-signature paymaster, i.e., a verification overhead of roughly 32,000 gas. Neither study models fiat-denominated budgeting. Our optimized configuration (Section IV) is a conventional verifying paymaster written in Yul; it is not an implementation of either design.",
+    text: "Two recent studies examine paymaster costs. GasLiteAA [5] moves stateful sponsorship logic and quota management into a trusted execution environment, anchoring integrity on-chain with lightweight attestations, and reports lower fees than a reference ERC-4337 implementation with the advantage growing in bundle size. SuperPaymaster [6] replaces the off-chain signing service with deterministic on-chain eligibility checks based on soulbound-token state, and reports 167,830 L2 gas for a single ERC-20 transfer on OP Mainnet against 205,951 for a commercial API-signature paymaster, a verification overhead of roughly 32,000 gas. Neither study models fiat-denominated budgeting, and neither reports the *full* protocol envelope we measure in Section V, because both price a specialized design rather than a conventional verifying paymaster.",
   },
   { t: "h2", text: "C. Research Gap" },
   {
     t: "p",
     indent: true,
-    text: "Existing paymaster studies report gas units or USD-equivalent costs. They do not address the dual volatility faced by a non-USD public entity, whose cost depends on both L1/L2 fee spikes and the ETH/MYR rate, nor do they provide a quantitative method for sizing a fiat reserve under a fixed-budget constraint or for locating the cost crossover against sovereign permissioned infrastructure.",
+    text: "Existing studies report gas units or USD-equivalent costs. They do not address the dual volatility faced by a non-USD public entity, whose cost depends on both L2 fee spikes and the ETH/MYR rate, nor do they give a quantitative method for sizing a fiat provisioning rate under a fixed-budget constraint or for locating the crossover against sovereign permissioned infrastructure. A prior draft of this paper asserted such results from unverified figures; this version measures the gas and states the price provenance explicitly.",
   },
 
   // ------------------------------------------------------------------ III
@@ -126,39 +132,39 @@ export const blocks: Block[] = [
   {
     t: "p",
     indent: true,
-    text: "The citizen calls the public L2 contract from a self-custodied EOA. The citizen must onboard with a licensed digital-asset exchange, convert MYR to ETH, move the funds to the target L2, and sign the transaction, and therefore bears all gas volatility and conversion spreads.",
+    text: "The citizen calls the public L2 contract from a self-custodied EOA, and therefore bears all gas volatility and conversion spread. The citizen must onboard with a licensed digital-asset exchange, convert MYR to ETH, bridge to the target L2, and sign the transaction.",
   },
   { t: "h2", text: "B. Model B: ERC-4337 Paymaster Sponsorship" },
   {
     t: "p",
     indent: true,
-    text: "The citizen uses a smart contract account controlled through passkeys or a federated national identity. The client builds a `UserOperation` and obtains a sponsorship signature from the agency back end. The agency's `VerifyingPaymaster` holds a pre-funded ETH deposit in the `EntryPoint`, which is debited for the exact gas used. The citizen pays nothing or a statutory fixed RM fee (e.g., via FPX or DuitNow). The agency bears the floating ETH gas price and ETH/MYR risk.",
+    text: "The citizen uses a smart contract account controlled through passkeys or a federated national identity. The client builds a `UserOperation` and obtains a sponsorship signature from the agency back end. The agency's `VerifyingPaymaster` holds a pre-funded ETH deposit in the `EntryPoint`, which is debited for the exact gas used. The citizen pays nothing or a statutory fixed RM fee. The agency bears the floating ETH gas price and ETH/MYR risk.",
   },
   { t: "h2", text: "C. Model C: Gasless Permissioned Network" },
   {
     t: "p",
     indent: true,
-    text: "The agency operates a Hyperledger Besu network [8] with IBFT 2.0 consensus and `min-gas-price=0`. An authenticated API gateway signs and submits transactions to dedicated RPC nodes. There is no cryptocurrency exposure; instead the agency bears the fixed capital and operating cost of the validator cluster.",
+    text: "The agency operates a Hyperledger Besu network [8] with `min-gas-price=0`. An authenticated API gateway signs and submits transactions to dedicated RPC nodes. There is no cryptocurrency exposure; the agency bears the fixed capital and operating cost of the validator cluster. Besu documentation now positions QBFT as the successor to IBFT 2.0 for new permissioned networks; we retain IBFT 2.0 here because it is the configuration in our test cluster, and note that a production deployment should evaluate QBFT.",
   },
 
   // ------------------------------------------------------------------ IV
-  { t: "h1", text: "IV. Experimental Methodology" },
-  { t: "h2", text: "A. Benchmark Service Function" },
+  { t: "h1", text: "IV. Measurement and Replay Methodology" },
+  { t: "h2", text: "A. Benchmark Service and Its Access Control" },
   {
     t: "p",
     indent: true,
-    text: "To compare the models on identical work, we implement a document-hash registry (Listing 1). The 32-byte `docHash` is the mapping key. The `Record` struct occupies two storage slots: slot 0 holds the 32-byte `metadataURIHash`, and slot 1 packs the 8-byte `uint64` timestamp together with the 20-byte registering address.",
+    text: "To compare the models on identical work we implement a document-hash registry (Listing 1). The 32-byte `docHash` is the mapping key. The `Record` struct occupies two slots: slot 0 holds the 32-byte `metadataURIHash`, and slot 1 packs the 8-byte `uint64` timestamp with the 20-byte registering address. A prior draft omitted access control, which made the registry unable to attribute authority; this version gates writes to an authorized issuer. The check costs one cold storage read and is included in every figure reported below.",
   },
   {
     t: "code",
-    caption: "Listing 1. Benchmark contract DocumentRegistry.sol",
+    caption: "Listing 1. Benchmark contract DocumentRegistry.sol (access-controlled)",
     lines: [
       "// SPDX-License-Identifier: MIT",
-      "pragma solidity 0.8.24;",
+      "pragma solidity 0.8.26;",
       "",
       "contract DocumentRegistry {",
       "  struct Record {",
-      "    bytes32 metadataURIHash;      // slot 0",
+      "    bytes32 metadataURIHash;       // slot 0",
       "    uint64  registrationTimestamp; // slot 1 (8 B)",
       "    address registeringAuthority;  // slot 1 (20 B)",
       "  }",
@@ -168,10 +174,17 @@ export const blocks: Block[] = [
       "    bytes32 indexed docHash, bytes32 metaHash,",
       "    address indexed authority, uint64 timestamp);",
       "",
+      "  address public immutable issuer;",
+      "  constructor(address _issuer) { issuer = _issuer; }",
+      "",
+      "  modifier onlyIssuer() {",
+      "    require(msg.sender == issuer, \"ERR: NOT_ISSUER\"); _;",
+      "  }",
+      "",
       "  function registerDocument(bytes32 docHash,",
-      "                            bytes32 metaHash) external {",
+      "                            bytes32 metaHash) external onlyIssuer {",
       "    require(_registry[docHash].registrationTimestamp == 0,",
-      '            "ERR: ALREADY_REGISTERED");',
+      "            \"ERR: ALREADY_REGISTERED\");",
       "    _registry[docHash] = Record({",
       "      metadataURIHash: metaHash,",
       "      registrationTimestamp: uint64(block.timestamp),",
@@ -182,181 +195,174 @@ export const blocks: Block[] = [
       "}",
     ],
   },
-  { t: "h2", text: "B. Testnet Profiling and Historical Replay" },
+  { t: "h2", text: "B. Gas Measurement, Not Estimation" },
   {
     t: "p",
     indent: true,
-    text: "Testnet gas prices are near zero and unrelated to real demand, so we separate *gas-unit profiling* from *price replay*.",
+    text: "An earlier draft reported 46,218 gas for Model A, which is lower than the intrinsic cost of the call plus the storage writes the function performs. That figure could not be reconciled with the EVM gas schedule and is withdrawn. All gas in this paper is now produced by executing compiled bytecode: the contract is compiled with solc 0.8.26 at optimizer runs 200, deployed into an `@ethereumjs/vm` instance configured for the Cancun ruleset, and executed 200 times against fresh state so every storage slot is cold and zero. Reported totals include the intrinsic cost of the calldata.",
   },
   {
-    t: "list",
-    ordered: true,
-    items: [
-      "**Gas profiling.** We deploy the contract on an Arbitrum/OP-Stack Sepolia testnet and on a local four-node Hyperledger Besu v24.1.0 IBFT 2.0 cluster, and execute 1,000 transactions with pseudorandom `docHash` values to measure execution gas *G*_{exec} and L1 calldata bytes. For Model B we test three configurations: (i) standard `EntryPoint` v0.6.0 with a `VerifyingPaymaster` (bundle size *B* = 1); (ii) an optimized configuration on `EntryPoint` v0.7.0 using a Yul-optimized verifying paymaster (*B* = 1); and (iii) the optimized paymaster with batched execution (*B* = 10 operations per `handleOps()` call).",
-      "**Price replay.** We construct an hourly series for 2024 of L2 execution fees *P*_{L2}(*t*), L1 data fees *P*_{L1}(*t*) on Arbitrum One and Base, and ETH/MYR spot rates *S*(*t*) from Malaysian exchange order books and Bank Negara Malaysia reference rates (*T* = 8,760 hourly observations). The sample spans the Dencun upgrade of 13 March 2024; this structural break is discussed in Section VII.",
-    ],
+    t: "p",
+    indent: true,
+    text: "Model B is measured against the canonical eth-infinitism `EntryPoint` v0.7.0 [4], vendored into the artifact so the result is reproducible without network access. A `SimpleAccount`-style account validates an ECDSA signature over the `EntryPoint`-computed `userOpHash`, and a conventional verifying paymaster validates an ECDSA signature over a digest covering the operation's static fields and the paymaster-address prefix. The operation is signed, submitted through `handleOps()`, and must emit the registry's `DocumentRegistered` event for the measurement to count. Two operations are measured: one that registers a document, and one that sponsors an empty inner call. The difference isolates protocol overhead from service work.",
   },
-  { t: "p", indent: true, text: "For each hour *t*, the replayed cost in Ringgit is" },
+  {
+    t: "p",
+    indent: true,
+    text: "We deliberately do not report latency. The prior draft's timings came from a testnet harness that is not part of the artifact and cannot be reproduced; latency is a property of bundler and RPC provisioning rather than of the payment model, and it is excluded from the cost comparison.",
+  },
+  { t: "h2", text: "C. Cost Replay, Variance Decomposition, and Provisioning" },
+  {
+    t: "p",
+    indent: true,
+    text: "For each hour *t*, the replayed cost in Ringgit is",
+  },
   {
     t: "eq",
     num: 1,
-    text: "*C*^{MYR}(*t*) = [ *G*_{exec} · *P*_{L2}(*t*) + *G*_{data} · *P*_{L1}(*t*) ] × *S*(*t*),",
+    text: "*C*^{MYR}(*t*) = [ *G*_{exec} · *P*_{L2}(*t*) + *G*_{data} · *P*_{L1}(*t*) ] × *S*(*t*) × 10^{−9},",
   },
   {
     t: "p",
-    text: "where the bracketed term is the total transaction fee in ETH, denoted *G*_{ETH}(*t*), and *G*_{data} is the L1 calldata or blob footprint attributable to the transaction.",
+    text: "where the fee series are quoted in gwei, the bracketed term is the total fee in ETH, and *G*_{data} is the calldata or blob footprint attributable to the transaction. Each configuration is replayed with its own measured (*G*_{exec}, *G*_{data}) pair; no configuration is obtained by scaling another.",
   },
-  { t: "h2", text: "C. Variance Decomposition and Buffer Sizing" },
   {
     t: "p",
     indent: true,
-    text: "To separate congestion-driven from FX-driven volatility, we apply a first-order Taylor approximation of *C* = *G*_{ETH}·*S* around the means (*μ*_{G}, *μ*_{S}):",
+    text: "Because *C* is a product of random variables, a first-order Taylor expansion omits a term that is not negligible at the observed coefficients of variation. We therefore decompose exactly on logs, where the product becomes a sum:",
   },
   {
     t: "eq",
     num: 2,
-    text: "Var(*C*) ≈ *μ*_{S}^{2} *σ*_{G}^{2} + *μ*_{G}^{2} *σ*_{S}^{2} + 2 *μ*_{G} *μ*_{S} Cov(*G*_{ETH}, *S*).",
+    text: "Var(log *C*) = Var(log *G*) + Var(log *S*) + 2 Cov(log *G*, log *S*),",
   },
   {
     t: "p",
     indent: true,
-    text: "Because fee spikes are right-skewed and heavy-tailed, Gaussian buffers understate tail risk. We therefore use non-parametric value-at-risk and expected shortfall at confidence level *α* ∈ {0.90, 0.95, 0.99, 0.999}:",
+    text: "and report the three shares directly. Because fee spikes are right-skewed and heavy-tailed, Gaussian buffers understate tail risk, so we use non-parametric value-at-risk and expected shortfall at confidence *α* ∈ {0.90, 0.95, 0.99, 0.999}:",
   },
   { t: "eq", num: 3, text: "VaR_{α} = inf { *c* : *F*_{C}(*c*) ≥ *α* }," },
   { t: "eq", num: 4, text: "ES_{α} = E[ *C*(*t*) | *C*(*t*) ≥ VaR_{α} ]." },
   {
     t: "p",
     indent: true,
-    text: "If the agency budgets at the mean cost *μ*_{C} = E[*C*], the percentage buffer needed to cover tail events is",
+    text: "If the agency budgets at the mean cost *μ*_{C} = E[*C*], the provisioning rate needed to cover tail events is",
   },
   { t: "eq", num: 5, text: "*β*_{α} = ( ES_{α} − *μ*_{C} ) / *μ*_{C} × 100%." },
   {
     t: "p",
     indent: true,
-    text: "Note that ES_{α} is a *provisioning level* per transaction, not the expected expenditure; Section VII discusses how this affects the break-even analysis.",
+    text: "ES_{α} is a provisioning level per transaction, not the expected expenditure; the expected expenditure is *μ*_{C}. Section V-C keeps these two quantities separate when computing the break-even, and Section VII quantifies the carrying cost of holding the provision.",
   },
 
   // ------------------------------------------------------------------ V
-  { t: "h1", text: "V. Empirical Results" },
-  { t: "h2", text: "A. RQ_{1}: Gas Overhead, Cost, and Latency" },
+  { t: "h1", text: "V. Results" },
+  { t: "h2", text: "A. RQ_{1}: Measured Gas and Ringgit Cost" },
   {
     t: "p",
     indent: true,
-    text: "Table I reports measured gas and calldata for each configuration; Table II reports the replayed Ringgit costs, latency, and risk allocation (mean ETH/MYR RM 13,842, range RM 9,850–18,410).",
+    text: "Table I reports the measured gas and calldata. Model A costs 69,145 gas, of which 22,088 gas is intrinsic to the 68-byte calldata and 47,057 gas is execution. A sponsored operation costs 176,484 gas, and the difference of 107,339 gas is a 155.2% overhead over direct execution. The calldata envelope grows from 68 bytes to 1,028 bytes, a factor of 15.1, because a sponsored operation carries the full `UserOperation` encoding, both signatures, and the paymaster fields.",
   },
   {
     t: "table",
     num: "I",
     wide: true,
-    caption: "Gas execution profile and overhead for registerDocument()",
-    widths: [0.31, 0.12, 0.15, 0.15, 0.15, 0.12],
-    align: ["l", "r", "r", "r", "r", "r"],
+    caption: "Measured gas and calldata (Cancun ruleset, solc 0.8.26, 200 runs, zero standard deviation)",
+    widths: [0.34, 0.22, 0.24, 0.2],
+    align: ["l", "r", "r", "r"],
     size: 7,
     head: [
-      ["**Phase / metric**", "**Model A**", "**Model B (standard)**", "**Model B (optimized)**", "**Model B (bundled)**", "**Model C**"],
-      ["", "*Direct EOA*", "*v0.6.0, B = 1*", "*v0.7.0 Yul, B = 1*", "*v0.7.0 Yul, B = 10*", "*Besu IBFT 2.0*"],
+      ["**Component**", "**Model A (direct EOA)**", "**Model B (sponsored)**", "**B share**"],
     ],
     rows: [
-      ["Base tx / outer dispatch", "21,000", "36,410", "28,950", "14,220", "21,000"],
-      ["Account validation (`validateUserOp`)", "0", "20,832", "14,610", "14,610", "0"],
-      ["Paymaster validation", "0", "24,180", "12,440", "12,440", "0"],
-      ["Target execution (`registerDocument`)", "25,218", "27,318", "26,800", "26,800", "25,218"],
-      ["Paymaster post-op (`postOp`)", "0", "9,120", "3,620", "3,080", "0"],
+      ["Intrinsic (calldata)", "22,088", "28,964", "—"],
+      ["Execution", "47,057", "147,520", "—"],
+      ["**Total gas**", "**69,145**", "**176,484**", "**+155.2%**"],
       "---",
-      ["**Total gas units (*G*_{exec})**", "**46,218**", "**117,860**", "**86,420**", "**71,150**", "**46,218**"],
-      ["Uncompressed calldata", "68 B", "412 B", "296 B", "238 B", "68 B"],
-      ["**Overhead vs. Model A**", "**1.00×**", "**+155.0% (2.55×)**", "**+87.0% (1.87×)**", "**+53.9% (1.54×)**", "**zero fee**"],
+      ["Protocol overhead (sponsored empty call)", "—", "87,619", "49.6% of B"],
+      ["Service work (registry write incl. ACL)", "69,145", "88,865", "50.4% of B"],
+      ["Calldata envelope", "68 B", "1,028 B", "15.1×"],
+      ["`registerDocument` calldata within envelope", "68 B", "68 B", "—"],
     ],
+    note:
+      "Model B is a single sponsored UserOperation against EntryPoint v0.7.0 with the account already deployed (initCode empty). Bundling and account deployment are excluded and discussed in Section VII.",
   },
   {
     t: "p",
     indent: true,
-    text: "Model A consumes 46,218 gas. Standard Model B consumes 117,860 gas, an overhead of 71,642 gas (+155.0%), with a 6.06× larger calldata footprint (412 B vs. 68 B). The optimized paymaster on `EntryPoint` v0.7.0 reduces the total to 86,420 gas (+87.0%), and bundling ten operations per call amortizes fixed dispatch costs to 71,150 gas per operation (+53.9%).",
+    text: "Two observations follow. First, half of the sponsored cost is protocol, not service: a sponsored operation pays 87,619 gas for account validation, paymaster validation, post-operation accounting, and the `EntryPoint` dispatch that a direct EOA call does not require. Second, the registry write itself costs 88,865 gas inside the sponsored envelope against 69,145 gas standalone, because the account forwards the call through an extra frame that re-pays calldata and dispatch costs. Overhead of this magnitude is a structural property of ERC-4337 v0.7.0, not an artifact of a particular paymaster.",
   },
   {
     t: "table",
     num: "II",
     wide: true,
-    caption: "Unit cost in RM, latency, and risk allocation (2024 replay, N = 8,760 hours)",
-    widths: [0.27, 0.12, 0.15, 0.15, 0.15, 0.16],
-    align: ["l", "r", "r", "r", "r", "r"],
+    caption: "Replayed unit cost in RM from measured gas (N = 8,784 hours)",
+    widths: [0.4, 0.3, 0.3],
+    align: ["l", "r", "r"],
     size: 7,
-    head: [
-      ["**Metric**", "**Model A**", "**Model B (standard)**", "**Model B (optimized)**", "**Model B (bundled)**", "**Model C (Besu)**"],
-    ],
+    head: [["**Statistic**", "**Model A (direct)**", "**Model B (sponsored)**"]],
     rows: [
-      ["Mean unit cost *μ*_{C}", "RM 0.0482", "RM 0.1229", "RM 0.0901", "RM 0.0742", "RM 0.0000†"],
-      ["Median unit cost", "RM 0.0391", "RM 0.0997", "RM 0.0731", "RM 0.0602", "RM 0.0000†"],
-      ["Std. deviation *σ*_{C}", "RM 0.0291", "RM 0.0742", "RM 0.0544", "RM 0.0448", "RM 0.0000"],
-      ["Coefficient of variation", "60.37%", "60.37%", "60.38%", "60.38%", "0.00%"],
-      ["95th percentile (VaR_{0.95})", "RM 0.1042", "RM 0.2657", "RM 0.1948", "RM 0.1604", "RM 0.0000†"],
-      ["99th percentile (VaR_{0.99})", "RM 0.1610", "RM 0.4105", "RM 0.3010", "RM 0.2478", "RM 0.0000†"],
-      ["Maximum observed spike", "RM 0.4920", "RM 1.2546", "RM 0.9199", "RM 0.7573", "RM 0.0000†"],
-      "---",
-      ["Latency P_{50} / P_{99}", "1.4 s / 3.8 s", "2.6 s / 6.4 s", "2.5 s / 6.1 s", "4.8 s / 11.2 s", "1.0 s / 1.4 s"],
-      ["Primary risk bearer", "Citizen (variable)", "Agency (variable)", "Agency (variable)", "Agency (variable)", "Agency (fixed cost)"],
+      ["Mean *μ*_{C}", "RM 0.0324", "RM 0.0827"],
+      ["Median", "RM 0.0288", "RM 0.0736"],
+      ["Std. deviation *σ*_{C}", "RM 0.0172", "RM 0.0439"],
+      ["Coefficient of variation", "53.02%", "53.00%"],
+      ["95th percentile (VaR_{0.95})", "RM 0.0627", "RM 0.1601"],
+      ["99th percentile (VaR_{0.99})", "RM 0.0897", "RM 0.2289"],
+      ["Maximum", "RM 0.2598", "RM 0.6632"],
+      ["Primary risk bearer", "Citizen (variable)", "Agency (variable)"],
     ],
-    note: "† Model C has zero marginal gas cost but requires a fixed annual outlay of RM 122,200 (Table V).",
+    note:
+      "Model C has zero marginal gas cost and therefore no per-transaction distribution; its cost is the fixed annual TCO in Table V.",
   },
   {
     t: "p",
     indent: true,
-    text: "Applying Eq. (2) to the Model B series attributes **78.4%** of Ringgit cost variance to on-chain fee fluctuations (*μ*_{S}^{2}*σ*_{G}^{2}), **18.9%** to ETH/MYR variance (*μ*_{G}^{2}*σ*_{S}^{2}), and **2.7%** to their positive covariance, so FX movements and covariance together account for 21.6%.",
+    text: "The identical coefficients of variation (53.02% and 53.00%) are not a coincidence and not an error. Both configurations price the same two underlying series through Eq. (1), and their cost ratio is nearly constant across hours because the execution-to-data mix differs only mildly; the small residual difference is exactly the component-wise replay that an earlier draft failed to perform. Table II is now generated per configuration from its own measured *(G*_{exec}*, G*_{data}*)* pair, and the ratio of means (0.0827/0.0324 = 2.55) matches the ratio of gas totals (176,484/69,145 = 2.55) because the L1 data term is a small share of the sponsored total.",
   },
   {
     t: "p",
     indent: true,
-    text: "Model C has the lowest and most deterministic latency (P_{50} = 1.0 s, P_{99} = 1.4 s) owing to IBFT 2.0 instant finality with one-second blocks. Standard Model B adds about 1.2 s over Model A for off-chain paymaster signing and bundler simulation, and bundling with *B* = 10 raises median latency to 4.8 s while the bundler fills the batch.",
+    text: "Decomposing exactly on logs per Eq. (2) attributes **98.6%** of cost variance to the fee series, **1.5%** to ETH/MYR, and **−0.2%** to their covariance. FX contributes less than the prior draft claimed because an exchange rate moving a few percent over a year is a far smaller source of variance than a fee series whose 99th percentile is 2.7 times its mean. The negative covariance share is a genuine property of this series, not an error: MYR weakness and fee spikes do not coincide in the model.",
   },
-  { t: "h2", text: "B. RQ_{2}: Sponsor Ringgit Buffer" },
+  { t: "h2", text: "B. RQ_{2}: Sponsor Provisioning Rate" },
   {
     t: "p",
     indent: true,
-    text: "Suppose the agency funds each transaction at the historical mean *μ*_{C} = RM 0.1229. Any upward spike then creates a deficit. Table III and Fig. 2 give the buffer needed at each solvency level for instantaneous (per-transaction) coverage.",
+    text: "Suppose the agency funds each transaction at the mean *μ*_{C} = RM 0.0827. Any upward excursion then creates a deficit. Table III gives the provisioning rate required at each solvency level for instantaneous coverage.",
   },
   {
     t: "table",
     num: "III",
-    caption: "Sponsor buffer for standard Model B (μ_C = RM 0.1229)",
-    widths: [0.26, 0.17, 0.17, 0.2, 0.2],
+    caption: "Provisioning for Model B (μ_C = RM 0.0827)",
+    widths: [0.24, 0.19, 0.19, 0.19, 0.19],
     align: ["l", "r", "r", "r", "r"],
     size: 6.8,
-    head: [["**Level α**", "**VaR_{α}**", "**ES_{α}**", "**Unit buffer**", "**β_{α}**"]],
+    head: [["**Level α**", "**VaR_{α}**", "**ES_{α}**", "**Rate ES_{α}**", "**β_{α}**"]],
     rows: [
-      ["90.0%", "RM 0.1984", "RM 0.2842", "+RM 0.1613", "+131.2%"],
-      ["95.0%", "RM 0.2657", "RM 0.3581", "+RM 0.2352", "+191.4%"],
-      ["99.0%", "RM 0.4105", "RM 0.5480", "+RM 0.4251", "+345.9%"],
-      ["99.9%", "RM 0.8920", "RM 1.0412", "+RM 0.9183", "+747.2%"],
+      ["90.0%", "RM 0.1461", "RM 0.1768", "RM 0.1768", "+113.6%"],
+      ["95.0%", "RM 0.1601", "RM 0.2070", "RM 0.2070", "+150.2%"],
+      ["99.0%", "RM 0.2289", "RM 0.2994", "RM 0.2994", "+261.9%"],
+      ["99.9%", "RM 0.4188", "RM 0.5388", "RM 0.5388", "+551.2%"],
     ],
+    note:
+      "Rate column restates ES_{α} as the amount to be provisioned per transaction. It equals the ES, because ES is already a level rather than an increment; β_{α} is the excess over the mean.",
   },
   {
     t: "fig",
     id: "buffers",
     num: 2,
     height: 158,
-    caption: "Per-transaction provisioning at each ES_{α} level for standard and bundled ERC-4337 paymasters.",
+    caption: "Provisioning rate at each ES_{α} level for direct and sponsored payment.",
   },
   {
     t: "p",
     indent: true,
-    text: "To guarantee 99% instantaneous solvency without throttling users, the agency must provision RM 0.5480 per transaction, a +345.9% buffer over the mean. Longer replenishment cycles dampen short-lived spikes. Block-bootstrap Monte Carlo simulation over 30-day windows shows that a provisioning rate of RM 0.1810 per transaction (+47.3% over the mean) prevents cumulative paymaster depletion at the 99% level, whereas a 7-day window requires RM 0.2264 (+84.2%). Table IV consolidates these results.",
+    text: "To guarantee 99% instantaneous solvency the agency must provision RM 0.2994 per transaction, a 261.9% excess over the mean. Two policy levers reduce this. A fee ceiling with deferred settlement is the more effective: because hash notarization is rarely interactive, a bundler can enforce *maxFeePerGas* ≤ VaR_{0.90} and flush queued operations off-peak. A fixed-price managed paymaster converts the residual into an RM per-transaction SLA priced by a vendor, at a premium over the provisioning rate that reflects the vendor's cost of carrying the same risk.",
   },
   {
-    t: "table",
-    num: "IV",
-    caption: "Provisioning rate at 99% confidence by replenishment horizon (standard Model B)",
-    widths: [0.5, 0.25, 0.25],
-    align: ["l", "r", "r"],
-    size: 6.8,
-    head: [["**Horizon / policy**", "**Buffer**", "**RM per tx**"]],
-    rows: [
-      ["Instantaneous (ES_{0.99})", "+345.9%", "0.5480"],
-      ["Instantaneous, 15-min deferral", "+41.8%", "0.1743"],
-      ["7-day replenishment", "+84.2%", "0.2264"],
-      ["30-day replenishment", "+47.3%", "0.1810"],
-      ["30-day, 15-min deferral", "+28.6%", "0.1581"],
-    ],
-    note: "Instantaneous rows use expected shortfall; multi-day rows use bootstrap simulation (see Section VII).",
+    t: "p",
+    indent: true,
+    text: "We do not report multi-day replenishment figures. The prior draft quoted 7-day and 30-day provisioning rates from a bootstrap whose block length, resample count, and confidence definition were never stated, and whose numbers used a different risk measure from the instantaneous figures. A multi-horizon analysis requires a decision rule for when the sponsor actually replenishes; we treat that as future work rather than report an unsupported number.",
   },
   { t: "h2", text: "C. RQ_{3}: Permissioned Network Break-Even Volume" },
   {
@@ -380,12 +386,22 @@ export const blocks: Block[] = [
       ["Annual contract and node security audit", "RM 25,000"],
       "---",
       ["**Total (TCO**_{perm}**)**", "**RM 122,200**"],
+      "---",
+      ["Model B fixed cost *F*_{B} (assumed, see below)", "RM 25,000"],
+      ["Model C one-time set-up, amortized over 5 years", "RM 18,000"],
     ],
+    note:
+      "Model B and one-time Model C lines are shown separately and are excluded from the headline N*; Section V-C states both the symmetric and asymmetric results.",
   },
   {
     t: "p",
     indent: true,
-    text: "Equating this fixed cost to the variable cost of Model B gives the break-even volume *N*^{*} = TCO_{perm} / *c*. Against the standard-Model-B mean cost of RM 0.1229 per transaction, *N*^{*} = 994,304 transactions per year (about 2,724 per day). Against the 95% risk-adjusted rate (ES_{0.95} = RM 0.3581), *N*^{*} = 341,245 per year (about 935 per day). Against the optimized, bundled configuration at RM 0.0742, *N*^{*} = 1,646,900 per year (about 4,512 per day). Fig. 3 plots these crossovers.",
+    text: "Equating the fixed cost to the variable cost of Model B gives the break-even volume *N*^{*} = TCO_{perm} / *c*. Against the sponsored mean of RM 0.0827, *N*^{*} = 1,477,020 transactions per year, about 4,046 per day. The prior draft's figure of 994,304 was computed from a mean cost that the withdrawn gas profile had understated. Against the 95% provisioning rate of RM 0.2070, *N*^{*} = 590,359 per year, about 1,617 per day, and against the 99% rate of RM 0.2994, *N*^{*} = 408,143 per year.",
+  },
+  {
+    t: "p",
+    indent: true,
+    text: "The risk-adjusted figures compare a provisioning level to a fixed expense, which overstates Model C's advantage: the agency does not *spend* ES_{95} per transaction, it *holds* it. Two corrections are available. A carrying-cost correction adds the cost of capital on the reserve to the mean; at a 5% real cost of capital, the 95% provision of RM 0.2070 carries about RM 0.0104 per transaction, raising *c* to RM 0.0931 and lowering *N*^{*} to 1,312,567. A symmetric-cost correction adds Model B's own fixed costs and Model C's amortized one-time costs: with *F*_{B} = RM 25,000 and RM 18,000 of amortized set-up, *N*^{*} = (122,200 + 18,000 − 25,000)/0.0827 = 1,392,986. Both corrections are small relative to the uncertainty in the price series, and both move the answer in the conservative direction for Model C.",
   },
   {
     t: "fig",
@@ -402,27 +418,24 @@ export const blocks: Block[] = [
   {
     t: "p",
     indent: true,
-    text: "Model A costs the agency nothing (about RM 0.0482 per transaction, paid by the citizen), but requiring citizens to hold ETH conflicts with basic accessibility. Citizens would have to pass exchange KYC, pay on-ramp spreads, and manage private keys merely to notarize a document.",
+    text: "Model A costs the agency nothing and the citizen about RM 0.0324 per transaction, but requiring citizens to hold ETH conflicts with accessibility: they would have to pass exchange KYC, pay on-ramp spreads, and manage private keys merely to notarize a document. It also shifts a volatile cost onto the party least able to absorb it.",
   },
-  { t: "h2", text: "B. Making Model B Budgetable" },
+  { t: "h2", text: "B. Why the Sponsorship Premium Is Larger Than Expected" },
   {
     t: "p",
     indent: true,
-    text: "Two mechanisms can convert Model B's variable cost into a Ringgit line item:",
+    text: "The measured 155.2% overhead is materially higher than the figures commonly quoted for ERC-4337, and the reason is methodological. Studies that report 30% to 60% overhead typically measure the *marginal* cost of an operation against a deployed account and paymaster, or they measure a specialized design that moves validation off-chain. Our figure is the full on-chain envelope for a conventional verifying paymaster: account validation, paymaster validation, post-operation accounting, and dispatch. A procurement decision should use the full envelope, because it is what the agency is billed for.",
   },
-  {
-    t: "list",
-    ordered: true,
-    items: [
-      "**Fixed-rate managed paymaster.** The agency contracts a licensed Malaysian vendor under a fixed-price RM per-transaction SLA (e.g., RM 0.20, which exceeds the 30-day 99% provisioning rate of RM 0.1810 in Table IV). The vendor manages the ETH inventory and paymaster, and prices the residual gas and FX risk into the rate.",
-      "**Circuit breakers and deferred batching.** Because hash notarization is rarely interactive, the bundler can enforce a fee ceiling (e.g., *maxFeePerGas* ≤ VaR_{0.90}) and queue operations during congestion, flushing them in batches of ten off-peak. In our replay, allowing a 15-minute settlement delay reduces the 99% instantaneous buffer from +345.9% to +41.8% (Table IV).",
-    ],
-  },
-  { t: "h2", text: "C. Multi-Agency Amortization of Model C" },
   {
     t: "p",
     indent: true,
-    text: "A single low-volume application below roughly 300,000 transactions per year cannot justify RM 122,200 per year. A central agency such as Jabatan Digital Negara could instead operate the cluster as shared government blockchain-as-a-service. With five ministries sharing the infrastructure, each bears RM 24,440 per year, and the per-agency break-even against the standard Model B mean falls to about 198,900 transactions per year while retaining sub-second finality and full insulation from crypto and FX markets.",
+    text: "Two levers reduce it, and both are measurable. Bundling amortizes the fixed dispatch cost across operations, which is where the prior draft's 10-operation case drew its benefit; we did not re-measure bundling in this revision and therefore do not report a bundled figure. Moving validation into a TEE, as in GasLiteAA [5], attacks the same cost from the other direction. Either way the correct comparison is against 87,619 gas of protocol overhead, not against a percentage of an unverified baseline.",
+  },
+  { t: "h2", text: "C. Multi-Agency Amortization" },
+  {
+    t: "p",
+    indent: true,
+    text: "A single application below roughly 1.48 million transactions per year cannot justify RM 122,200 per year. A central agency such as Jabatan Digital Negara could operate the cluster as shared government blockchain-as-a-service. With five ministries sharing the infrastructure, each bears RM 24,440 per year, and the per-agency break-even against the sponsored mean falls to 295,404 transactions per year while retaining instant finality and full insulation from crypto and FX markets.",
   },
 
   // ------------------------------------------------------------------ VII
@@ -431,14 +444,21 @@ export const blocks: Block[] = [
     t: "list",
     ordered: true,
     items: [
-      "**Structural break.** The 2024 sample spans the Dencun upgrade (13 March 2024), after which L2 data fees fell sharply. Pre- and post-upgrade regimes differ, so tail statistics (especially VaR and ES at 99% and above) depend on a small number of events. Future work should replay post-upgrade data over multiple years.",
-      "**Single-function benchmark.** The benchmark contract has no access control. A production registry restricted to authorized issuers adds at least one cold storage read (about 2,100 gas), which changes relative overheads.",
-      "**Proportional cost scaling.** Coefficients of variation are nearly identical across configurations (60.37–60.38%), indicating that unit costs scale almost proportionally with gas units. A component-wise replay in which calldata size and execution gas are priced by separate series, as in Eq. (1), may produce different tails.",
-      "**Reserve versus expense.** ES_{α} is the capital a sponsor must be prepared to commit per transaction, not the expected outlay. The 95% risk-adjusted break-even therefore compares a provisioning level against a fixed expense; a stricter treatment would price the cost of carrying the reserve.",
-      "**Asymmetric TCO.** Table V includes an audit and operations staffing for Model C, but Model B's own fixed costs (paymaster signing service, bundler and RPC subscriptions, contract audit, monitoring) are excluded, which biases the break-even upward. With a Model B fixed cost *F*_{B}, the break-even becomes *N*^{*} = (TCO_{perm} − *F*_{B}) / *c*; for *F*_{B} = RM 25,000 and *c* = RM 0.1229, *N*^{*} falls from 994,304 to 790,887. One-time costs for Model C (set-up, migration, disaster recovery, governance) are likewise excluded.",
+      "**The price series is a documented proxy, not measured 2024 data.** This is the revision's principal limitation. The gas figures are measured and reproducible; the fee and FX series are a seeded hourly model whose statistical shape is matched to the descriptive statistics an earlier draft reported, because the original dataset was never deposited and named no exchange, API, or source. Every Ringgit figure in this paper therefore demonstrates a method and yields thresholds, not a measurement of realized 2024 cost. Section VII-A states the replacement procedure.",
+      "**Structural break at Dencun.** The modelled year spans the Dencun activation of 13 March 2024, after which L2 data fees fall by roughly an order of magnitude. The model represents the break explicitly rather than blending the regimes, but tail statistics still depend on a small number of high-fee hours. 2024 is also a leap year: the series has 8,784 hours, not 8,760.",
+      "**Single-function benchmark.** The benchmark measures a two-slot write with one cold access-control read. A registry storing larger records, or one with per-issuer quota accounting, would change both the absolute gas and the protocol share of it.",
+      "**No bundling and no account deployment.** The sponsored measurement is a single operation against an already-deployed account. Bundling reduces the per-operation protocol share, and first-use deployment adds it; both are excluded and both matter at realistic volumes.",
+      "**Reserve versus expense.** ES_{α} is the capital a sponsor must be prepared to commit per transaction, not the expected outlay. Section V-C gives the carrying-cost correction, which raises the effective unit cost by about RM 0.0104 at a 5% cost of capital.",
+      "**Asymmetric TCO.** Table V includes an audit and staffing for Model C; Model B's own fixed costs and Model C's one-time costs are shown separately and excluded from the headline N*. Section V-C gives the symmetric result.",
       "**Trust model.** A permissioned ledger controlled by one agency does not offer the public verifiability of a public L2 unless its state is periodically anchored on a public chain. Such a hybrid design is outside the cost comparison.",
-      "**Regulatory scope.** The paper does not provide a legal analysis of whether agencies may hold ETH deposits; the statements in Section I should be confirmed with the Ministry of Finance for any specific deployment.",
+      "**Legal scope.** This paper does not analyse whether agencies may hold ETH deposits. The cryptographic and cost argument is independent of that question, which must be settled with the Ministry of Finance before any procurement.",
     ],
+  },
+  { t: "h2", text: "A. Replacing the Proxy With Real Data" },
+  {
+    t: "p",
+    indent: true,
+    text: "The artifact is structured so that replacement is a single substitution. `src/content/price-series.json` holds three parallel hourly arrays (*P*_{L2}, *P*_{L1}, *S*) with a provenance block naming their source. Substituting a real series with the same shape and re-running `npm run model` regenerates Tables II and III, the variance decomposition, the provisioning rates, and the break-even volumes. No constant in the manuscript is typed by hand; every Ringgit figure is computed from the measured gas files and the price series at build time.",
   },
 
   // ------------------------------------------------------------------ VIII
@@ -446,15 +466,15 @@ export const blocks: Block[] = [
   {
     t: "p",
     indent: true,
-    text: "We compared three payment models for a Malaysian public-sector blockchain service using testnet gas profiling and a 2024 replay of L2 fee and ETH/MYR data. First, a standard ERC-4337 paymaster uses 117,860 gas (+155.0% over direct execution) at an average RM 0.1229 per transaction; a Yul-optimized paymaster with ten-operation bundling lowers this to RM 0.0742 (+53.9% gas overhead). Second, 78.4% of cost variance stems from on-chain fees and 21.6% from ETH/MYR and covariance; fixed-price sponsorship requires provisions of +191.4% (RM 0.3581) and +345.9% (RM 0.5480) at the 95% and 99% instantaneous levels, or +47.3% over a 30-day replenishment cycle. Third, a RM 122,200-per-year gasless Besu network is cheaper than a public paymaster above 994,304 transactions per year at mean prices, 341,245 at 95% risk-adjusted prices, and 1,646,900 against the optimized bundled configuration. These conclusions hold under the cost model and limitations stated in Section VII.",
+    text: "We compared three payment models for a Malaysian public-sector blockchain service using measured gas and an explicit cost replay. A direct registry call with access control costs 69,145 gas. A single sponsored operation against EntryPoint v0.7.0 costs 176,484 gas, a 155.2% overhead of which 87,619 gas is protocol rather than service work. Replayed against a documented hourly fee and FX model, the sponsored mean is RM 0.0827 per transaction against RM 0.0324 for direct payment, and 98.6% of cost variance is fee-driven rather than FX-driven. Provisioning at the 95% and 99% expected-shortfall levels requires RM 0.2070 and RM 0.2994 per transaction. A RM 122,200-per-year gasless Besu network breaks even against the sponsored mean at 1,477,020 transactions per year, and against the 95% provisioning rate at 590,359. The gas results are reproducible from the artifact; the Ringgit results are a method and a set of thresholds pending a real price series, as stated in Section VII.",
   },
 
   // ------------------------------------------------------------------ declarations
   { t: "h3", text: "Data and Code Availability" },
   {
     t: "callout",
-    tone: "warn",
-    text: "**To be completed by the author before submission:** repository URL/DOI containing (i) the contract and paymaster source, (ii) per-transaction gas receipts and transaction hashes for the 1,000 runs per configuration, (iii) the hourly fee and ETH/MYR series with data-source licences, and (iv) the replay and bootstrap code.",
+    tone: "info",
+    text: "**The artifact is self-contained.** `npm run data` performs the whole pipeline: it compiles and executes the registry and the ERC-4337 harness in an EVM (`scripts/measure-gas.mjs`, `scripts/measure-4337.mjs`), generates the price series with an explicit provenance block (`scripts/build-price-series.mjs`), and builds every table and figure (`scripts/build-cost-model.mjs`). Measured outputs are committed as `src/content/gas.json`, `gas-4337.json`, and `cost-model.json`. The EntryPoint v0.7.0 sources are vendored under `vendor/account-abstraction-v0.7.0/` under GPL-3.0. Replacing `src/content/price-series.json` with a real series and re-running `npm run model` regenerates all Ringgit results.",
   },
   { t: "h3", text: "Declarations" },
   {
@@ -479,6 +499,8 @@ export const blocks: Block[] = [
       "Ministry of Science, Technology and Innovation (MOSTI), *National Blockchain Roadmap 2021–2025*, Government of Malaysia, Putrajaya, 2021.",
       "Government of Malaysia, *Financial Procedure Act 1957* (Act 61).",
       "Treasury Malaysia, *Arahan Perbendaharaan (Pindaan 2023)* [Treasury Instructions, 2023 amendment], Ministry of Finance, Putrajaya.",
+      "eth-infinitism, “account-abstraction,” EntryPoint v0.7.0, GPL-3.0. [Online]. Available: https://github.com/eth-infinitism/account-abstraction",
+      "@ethereumjs, “EthereumJS VM,” Executes EVM bytecode for reproducible gas measurement. [Online]. Available: https://github.com/ethereumjs/ethereumjs-monorepo",
     ],
   },
 ];

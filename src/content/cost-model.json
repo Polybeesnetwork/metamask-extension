@@ -1,0 +1,104 @@
+{
+  "provenance": {
+    "gas": "src/content/gas.json (measured, @ethereumjs/vm, Cancun)",
+    "sponsorship": "src/content/gas-4337.json (measured, EntryPoint v0.7.0)",
+    "prices": {
+      "kind": "synthetic-proxy",
+      "disclaimer": "Seeded deterministic proxy series, not the author's original measurements. Statistical shape matched to the descriptive statistics reported in the paper. Replace with the real hourly series and re-run scripts/build-cost-model.mjs.",
+      "replaces": "The unnamed 2024 dataset (Malaysian exchange order books, BNM reference rates, Arbitrum/Base fee data) that the original submission cited but did not deposit.",
+      "seed": 20240101,
+      "dencunActivationHourIndex": 1728,
+      "hours": 8784,
+      "units": {
+        "l2": "gwei-equivalent L2 execution fee per gas",
+        "l1": "gwei-equivalent L1 data fee per byte",
+        "fx": "RM per ETH"
+      }
+    },
+    "script": "scripts/build-cost-model.mjs"
+  },
+  "gas": {
+    "modelATotal": 69145,
+    "modelACalldataBytes": 68,
+    "modelBTotal": 176484,
+    "modelBProtocol": 87619,
+    "modelBService": 88865,
+    "modelBCalldataBytes": 1028,
+    "overheadGas": 107339,
+    "overheadPct": 155.2375442909827,
+    "overheadRatio": 2.552375442909827,
+    "calldataRatio": 15.117647058823529,
+    "protocolSharePct": 49.646993495161034
+  },
+  "replay": {
+    "A": {
+      "mean": 0.032407952504150565,
+      "median": 0.028807920325304555,
+      "sd": 0.01718137838119682,
+      "cvPct": 53.01593298433883,
+      "p95": 0.06272199875366125,
+      "p99": 0.08967488317148645,
+      "max": 0.2598335301703742,
+      "es9": 0.06924337817117543,
+      "beta9Pct": 113.66168739696609,
+      "es95": 0.08109243658839527,
+      "beta95Pct": 150.22388124646122,
+      "es99": 0.11729946302944963,
+      "beta99Pct": 261.94654078941517,
+      "es999": 0.21109174192140495,
+      "beta999Pct": 551.3578477207714
+    },
+    "B": {
+      "mean": 0.08273413314934079,
+      "median": 0.07358187917311212,
+      "sd": 0.04385253394963863,
+      "cvPct": 53.00416198291676,
+      "p95": 0.16009445432218672,
+      "p99": 0.2288894324485565,
+      "max": 0.6631973205213879,
+      "es9": 0.17675147581051875,
+      "beta9Pct": 113.63791349752852,
+      "es95": 0.20699269582586485,
+      "beta95Pct": 150.19020318038363,
+      "es99": 0.29940493217932423,
+      "beta99Pct": 261.88803917106105,
+      "es999": 0.5387935217130906,
+      "beta999Pct": 551.2348666789452
+    }
+  },
+  "variance": {
+    "exactLog": {
+      "varLogG": 0.22229179401418528,
+      "varLogS": 0.003478379416485317,
+      "cov2": -0.0004307485007218773,
+      "total": 0.2253394249299487,
+      "feeSharePct": 98.64753763496519,
+      "fxSharePct": 1.5436177746378117,
+      "covSharePct": -0.1911554096029952
+    },
+    "firstOrder": {
+      "term1": 61154.432110602786,
+      "term2": 784.048994709322,
+      "term3": -154.00727019785762
+    },
+    "firstOrderShares": {
+      "feePct": 98.98025881681396,
+      "fxPct": 1.269006509308039,
+      "covPct": -0.24926532612199728
+    },
+    "omittedSecondOrderPct": 3212846317.4044914
+  },
+  "tco": {
+    "validators": 28400,
+    "rpc": 24600,
+    "hsm": 8200,
+    "sre": 36000,
+    "audit": 25000,
+    "total": 122200
+  },
+  "breakEven": {
+    "mean": 1477020.3705334123,
+    "es95": 590358.9955792559,
+    "es99": 408142.9090380184
+  }
+}

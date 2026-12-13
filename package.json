@@ -3,10 +3,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/build-pdfs.mjs && next build",
+    "build": "npm run data && node scripts/build-pdfs.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "measure": "node scripts/measure-gas.mjs && node scripts/measure-4337.mjs",
+    "model": "node scripts/build-price-series.mjs && node scripts/build-cost-model.mjs",
+    "data": "npm run measure && npm run model"
   },
   "dependencies": {
     "@fontsource/stix-two-text": "^5.3.1",
@@ -20,6 +23,13 @@
     "react-dom": "19.2.6"
   },
   "devDependencies": {
+    "@ethereumjs/common": "^4.4.0",
+    "@ethereumjs/evm": "^3.1.1",
+    "@ethereumjs/tx": "^10.1.3",
+    "@ethereumjs/util": "^9.1.0",
+    "@ethereumjs/vm": "^8.1.1",
+    "@noble/hashes": "^2.5.0",
+    "@openzeppelin/contracts": "^5.0.2",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/pg": "8.18.0",
@@ -28,7 +38,9 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
+    "ethers": "^6.17.0",
     "postcss": "8.5.23",
+    "solc": "^0.8.26",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"
   }

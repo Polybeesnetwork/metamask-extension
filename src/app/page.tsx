@@ -11,13 +11,13 @@ const downloads = [
   {
     href: "/downloads/manuscript-revised.pdf",
     title: "Revised manuscript (PDF)",
-    desc: "IEEE-style two-column paper, 5 pages, vector figures, ORCID link.",
+    desc: "IEEE-style two-column paper, 6 pages, measured gas, regenerated tables and figures.",
     tag: "PDF",
   },
   {
     href: "/downloads/review-report.pdf",
     title: "Pre-submission review report (PDF)",
-    desc: "Findings, arithmetic verification, reference audit, checklist.",
+    desc: "Every finding, its resolution and the evidence path; arithmetic and reference audits.",
     tag: "PDF",
   },
   {
@@ -46,8 +46,8 @@ export default function Home() {
         </p>
       </header>
 
-      <section className="mb-8 rounded-lg border-l-4 border-red-700 bg-red-50 p-5">
-        <h2 className="text-lg font-semibold text-red-900">Verdict: {reviewMeta.verdict}</h2>
+      <section className="mb-8 rounded-lg border-l-4 border-emerald-700 bg-emerald-50 p-5">
+        <h2 className="text-lg font-semibold text-emerald-900">Verdict: {reviewMeta.verdict}</h2>
         <p className="mt-1 text-sm leading-relaxed text-red-950">{reviewMeta.verdictDetail}</p>
         <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded bg-red-700 px-2 py-1 text-white">{count("Blocker")} blocking</span>
@@ -96,6 +96,19 @@ export default function Home() {
                 <span className={`mr-2 rounded px-2 py-0.5 text-[11px] font-bold uppercase ${SEV_STYLE[f.sev]}`}>
                   {f.sev} {f.id}
                 </span>
+                {f.status && (
+                  <span
+                    className={`mr-2 rounded px-2 py-0.5 text-[11px] font-bold uppercase ${
+                      f.status === "Resolved"
+                        ? "bg-emerald-700 text-white"
+                        : f.status === "Disclosed"
+                          ? "bg-amber-600 text-white"
+                          : "bg-slate-500 text-white"
+                    }`}
+                  >
+                    {f.status}
+                  </span>
+                )}
                 <span className="font-semibold">{f.title}</span>
                 <span className="ml-2 text-xs text-slate-500">{f.where}</span>
               </summary>

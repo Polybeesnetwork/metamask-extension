@@ -1,0 +1,23 @@
+{
+  "hardfork": "Cancun",
+  "solc": "0.8.26+commit.8a97fa7a.Emscripten.clang",
+  "optimizer": "enabled, runs=200",
+  "runs": 200,
+  "intrinsicGas": 22088,
+  "calldataBytes": 68,
+  "executionGas": {
+    "n": 200,
+    "mean": 47057,
+    "sd": 0,
+    "min": 47057,
+    "max": 47057
+  },
+  "totalGas": {
+    "n": 200,
+    "mean": 69145,
+    "sd": 0,
+    "min": 69145,
+    "max": 69145
+  },
+  "aclCostGas": null
+}
